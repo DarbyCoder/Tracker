@@ -1,6 +1,13 @@
+import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-const MyButton = ({ onPress, title, backgroundColor = '#007AFF' }) => {
+interface MyButtonProps {
+    onPress: () => void;
+    title: string;
+    backgroundColor?: string;
+}
+
+const MyButton: React.FC<MyButtonProps> = ({ onPress, title, backgroundColor = '#007AFF' }) => {
     return (
         <Pressable
             onPress={onPress}
@@ -26,6 +33,7 @@ const styles = StyleSheet.create({
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.2,
+        shadowRadius: 4,
         // Elevation for Android
         elevation: 3,
     },

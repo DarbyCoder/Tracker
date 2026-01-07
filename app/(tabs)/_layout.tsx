@@ -1,8 +1,7 @@
-import useTheme from '@/hooks/swapTheme';
+import useTheme from '@/hooks/UseTheme';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import React from 'react';
-
 
 const TabsLayout = () => {
     const { isLight } = useTheme();

@@ -1,8 +1,8 @@
-import useTheme from '@/hooks/swapTheme';
+import useTheme from '@/hooks/UseTheme';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-const history = () => {
+const History = () => {
     const { isLight } = useTheme();
     return (
         <View style={[styles.container, { backgroundColor: isLight ? "#ffffff" : "#121212" }]}>
@@ -12,7 +12,7 @@ const history = () => {
     )
 }
 
-export default history
+export default History
 
 const styles = StyleSheet.create({
     container: {
