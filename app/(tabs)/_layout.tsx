@@ -36,11 +36,21 @@ const TabsLayout = () => {
             />
 
             <Tabs.Screen
+                name="trainer"
+                options={{
+                    title: 'Trainer',
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons name='chatbubbles' size={size} color={color} />
+                    )
+                }}
+            />
+
+            <Tabs.Screen
                 name="history"
                 options={{
                     title: 'History',
                     tabBarIcon: ({ color, size }) => (
-                        <Ionicons name='list' size={size} color={color} />
+                        <Ionicons name='time' size={size} color={color} />
                     )
                 }}
             />

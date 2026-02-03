@@ -1,3 +1,4 @@
+import useTheme from '@/hooks/UseTheme';
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
@@ -8,6 +9,7 @@ interface MyButtonProps {
 }
 
 const MyButton: React.FC<MyButtonProps> = ({ onPress, title, backgroundColor = '#007AFF' }) => {
+    const { isLight } = useTheme();
     return (
         <Pressable
             onPress={onPress}
@@ -17,7 +19,7 @@ const MyButton: React.FC<MyButtonProps> = ({ onPress, title, backgroundColor = '
                 pressed && styles.buttonPressed // Change opacity when pressed
             ]}
         >
-            <Text style={styles.text}>{title}</Text>
+            <Text style={[styles.text, { color: '#fff' }]}>{title}</Text>
         </Pressable>
     );
 };
@@ -41,7 +43,6 @@ const styles = StyleSheet.create({
         opacity: 0.7, // Visual feedback when clicked
     },
     text: {
-        color: '#FFFFFF',
         fontSize: 16,
         fontWeight: 'bold',
     },

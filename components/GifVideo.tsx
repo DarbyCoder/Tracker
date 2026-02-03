@@ -13,15 +13,14 @@ export default function GifVideo({ source, onPress: None }: GifVideoProps) {
     const player = useVideoPlayer(source, player => {
         player.loop = true;
         player.muted = true;
-        player.play();
     });
     const playingChange = useEvent(player, 'playingChange');
     const isPlaying = playingChange?.isPlaying ?? false;
     return (
         <Pressable onPress={() => player.playing ? player.pause() : player.play()}>
-            <View style={styles.container}>
+            <View>
                 <VideoView style={styles.video} player={player} nativeControls={false}
-                    allowsFullscreen={false} />
+                    allowsFullscreen={false} contentFit="fill" />
                 <Ionicons
                     name={isPlaying ? 'pause-circle-outline' : 'play-circle-outline'}
                     size={32}
@@ -39,7 +38,7 @@ const styles = StyleSheet.create({
         height: '100%',
         justifyContent: 'center',
         alignItems: 'center',
-        overflow: 'hidden', // Ensures video doesn't bleed out if rounded corners are used
+        overflow: 'hidden',
     },
     video: {
         width: '100%',
@@ -47,8 +46,7 @@ const styles = StyleSheet.create({
     },
     overlayIcon: {
         position: 'absolute',
-        top: '125%',
-        left: '70%',
-        transform: [{ translateX: -75 }, { translateY: -75 }],
+        bottom: 2,
+        alignSelf: 'center',
     },
 });

@@ -1,27 +1,37 @@
+import EditableText from '@/components/EditableText';
 import GifVideo from '@/components/GifVideo';
 import MyButton from '@/components/MyButton';
 import SlideWindow from '@/components/SlideWindow';
 import StatsHeader from "@/components/StatsHeader";
 import useTheme from "@/hooks/UseTheme";
-import { Tabs } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 export default function Index() {
-  type Dict = Record<string, number>;
+  type Set = Record<string, { reps: number[], weight: number[] }>;
   type Workout = Record<string, number[]>;
-  type Set = { exerciseId: number; setNumber: string; reps: number; weight: number; };
+  type Dict = Record<string, number>;
+  type Hist = Record<string, { date: string; details: Set }>;
 
   const [benchMax, setBenchMax] = useState('225');
   const [squatMax, setSquatMax] = useState('315');
 
+  { "Workout Creation Variabels" }
   const [temp, setTemp] = useState('');
   const [searchText, setSearchText] = useState('');
   const [index, setIndex] = useState(0);
   const [WorkoutNames, setWorkoutNames] = useState<string[]>([]);
   const [WorkoutExercises, setWorkoutExercises] = useState<number[]>([]);
   const [Workouts, setWorkouts] = useState<Workout>({ "Example Workout": [1, 2, 3] });
-  const [currentWorkout, setCurrentWorkout] = useState<string>('');
+  const [currentWorkout, setCurrentWorkout] = useState<string>('Example Workout');
+  const [activeWorkout, setActiveWorkout] = useState<number[]>([]);
+
+  { "Active Workout Variabels" }
+  const [numSets, setNumSets] = useState<Dict>({});
+  const [currentExercise, setCurrentExercise] = useState<string>('');
+  const [RepWeights, setRepWeights] = useState<Set>({});
+
+  { "MAKE IT SO WHEN THEY GO BACK AND FORTH, IT SAVES THE SETS THEY INPUTTED SO FAR" }
 
   const exercises = [
     {
@@ -41,15 +51,37 @@ export default function Index() {
       name: "Deadlift",
       video: require('@/assets/videos/Deadlift.mp4'),
       muscles: { "hamstrings": 3, "glutes": 2, "lower back": 1 }
+    },
+    {
+      id: 4,
+      name: "Tricep Pushdown",
+      video: require('@/assets/videos/TricepPushdown.mp4'),
+      muscles: { "triceps": 3 }
     }
   ];
 
+  { "Extra Variabels" }
   const { isLight } = useTheme();
   const [nameWorkout, setNameWorkout] = useState(false);
   const [createWW, setCreateWW] = useState(false);
   const [showExercises, setShowExercises] = useState(false);
   const [isCustomWorkoutOpen, setIsCustomWorkoutOpen] = useState(false);
   const [Active, setActive] = useState(false);
+
+  { "History Variabels" }
+  const [History, setHistory] = useState<Hist[]>([]);
+
+  function endWorkout() {
+    setIsCustomWorkoutOpen(false);
+    setActive(false);
+    const date = new Date();
+    setHistory([...History, { currentWorkout: { date: date.toDateString(), details: RepWeights } }]);
+    setRepWeights({});
+    setNumSets({});
+    setIndex(0);
+    setActiveWorkout([]);
+    setCurrentExercise('');
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: isLight ? "#ffffff" : "#121212" }]}>
@@ -150,7 +182,9 @@ export default function Index() {
               if (WorkoutExercises.length === 0) {
                 Alert.alert("Cannot proceed", "Please add at least one exercise before proceeding.");
               } else {
-                setShowExercises(false); setWorkouts({ ...Workouts, [WorkoutNames[WorkoutNames.length - 1]]: WorkoutExercises }); setWorkoutExercises([]);
+                setShowExercises(false);
+                setWorkouts({ ...Workouts, [currentWorkout]: WorkoutExercises });
+                setWorkoutExercises([]);
               }
             }} />
           </View>
@@ -180,7 +214,13 @@ export default function Index() {
       {/* Show exercises for custom workout */}
       <SlideWindow isVisible={isCustomWorkoutOpen && !Active} onClose={() => setIsCustomWorkoutOpen(false)} title={currentWorkout}>
         <View style={styles.Pair}>
-          <MyButton title="Start" onPress={() => { setActive(true); setIndex(0) }} />
+          <MyButton title="Start" onPress={() => {
+            const aw = Workouts[currentWorkout] || [];
+            setActive(true);
+            setIndex(0);
+            setActiveWorkout(aw);
+            setCurrentExercise(exercises.find(e => e.id === aw[0])?.name || "Unknown Exercise");
+          }} />
           <MyButton title="Edit" onPress={() => {
             if (currentWorkout != "Example Workout") { setWorkoutExercises(Workouts[currentWorkout]); setShowExercises(true); setIsCustomWorkoutOpen(false); } else {
               alert("Cannot edit example."); Alert.alert("Cannot edit example.");
@@ -197,7 +237,7 @@ export default function Index() {
                 <View style={{ flex: 2, marginRight: 10 }}>
                   <Text style={[{ fontFamily: "Lilex-Bold", fontSize: 20, color: isLight ? "#000000" : "#ffffff" }]}>{exercise?.name || "Unknown Exercise"}</Text>
                 </View>
-                {/* MIDDLE PART: VIDEO */}
+                {/* RIGHT PART: VIDEO */}
                 <View style={{ flex: 3, backgroundColor: isLight ? '#ccc' : '#444' }}>
                   <GifVideo source={exercise?.video} onPress={() => console.log("Video pressed")} />
                 </View>
@@ -209,29 +249,68 @@ export default function Index() {
 
       {/* Active Workout Slide Window */}
       <SlideWindow isVisible={isCustomWorkoutOpen && Active} onClose={() => { setIsCustomWorkoutOpen(false), setActive(false); }} title={currentWorkout}>
-        {Workouts[currentWorkout]?.map((exerciseId) => {
-          const exercise = exercises.find(e => e.id === exerciseId);
-          return (
-            <View>
-              <Tabs
-                screenOptions={{
-                  tabBarActiveTintColor: "#629afaff",
-                  tabBarInactiveTintColor: "#888888",
-                  tabBarStyle: { backgroundColor: isLight ? "#f7f7f7ff" : "#1b1b1bff", borderTopWidth: 0 },
-                  tabBarLabelStyle: { fontSize: 12, fontWeight: '500' },
-                  headerShown: false,
-                }}
-              >
-                <Tabs.Screen
-                  name={exercise?.name || "Exercise"}
-                  options={{ title: exercise?.name || "Exercise" }}
-                  component={() => (
-                    <Text style={[{ fontFamily: "Lilex-Bold", fontSize: 24, color: isLight ? "#000000" : "#ffffff" }]}>{exercise?.name || "Unknown Exercise"}</Text>
-                  )} />
-              </Tabs>
+        <View style={{ alignItems: 'center', }}>
+          <Text style={[{ fontFamily: "Lilex-Bold", fontSize: 32, color: isLight ? "#000000" : "#ffffff" }]}>
+            {`${exercises.find(e => e.id === activeWorkout[index])?.name || "Unknown Exercise"}`}
+          </Text>
+        </View>
+        <View style={{ height: 10 }} />
+
+        <ScrollView style={{}} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          <View style={styles.Pair}>
+            <View style={{ flex: 1, }}>
+              {Array.from({ length: numSets[currentExercise] || 1 }).map((_, i) => (
+                <View key={i} style={styles.Pair}>
+                  <Text style={[{ fontSize: 18, color: isLight ? "#000000" : "#ffffff" }]}>Set {i + 1}:</Text>
+                  <EditableText
+                    value={RepWeights[currentExercise]?.weight[i] ? RepWeights[currentExercise].weight[i].toString() : ''}
+                    placeholder="Weight"
+                    textStyle={{ fontSize: 16 }}
+                    onSave={(newVal) => {
+                      const newRepWeights = { ...RepWeights };
+                      if (!newRepWeights[currentExercise]) {
+                        newRepWeights[currentExercise] = { reps: [], weight: [] };
+                      }
+                      const newWeight = [...newRepWeights[currentExercise].weight];
+                      newWeight[i] = parseInt(newVal) || 0;
+                      newRepWeights[currentExercise].weight = newWeight;
+                      setRepWeights(newRepWeights);
+                    }}
+                  />
+                  <Text style={[{ fontSize: 18, color: isLight ? "#000000" : "#ffffff" }]}>lbs</Text>
+                  <EditableText
+                    value={RepWeights[currentExercise]?.reps[i] ? RepWeights[currentExercise].reps[i].toString() : ''}
+                    placeholder="Reps"
+                    textStyle={{ fontSize: 16 }}
+                    onSave={(newVal) => {
+                      const newRepWeights = { ...RepWeights };
+                      if (!newRepWeights[currentExercise]) {
+                        newRepWeights[currentExercise] = { reps: [], weight: [] };
+                      }
+                      const newReps = [...newRepWeights[currentExercise].reps];
+                      newReps[i] = parseInt(newVal) || 0;
+                      newRepWeights[currentExercise].reps = newReps;
+                      setRepWeights(newRepWeights);
+                    }}
+                  />
+                  <Text style={[{ fontSize: 18, color: isLight ? "#000000" : "#ffffff" }]}>reps</Text>
+                </View>
+              ))}
             </View>
-          );
-        })}
+          </View>
+        </ScrollView>
+
+        <View style={styles.Pair}>
+          {index > 0 && <MyButton title="<---" onPress={() => { const newIndex = index - 1; setIndex(newIndex); setCurrentExercise(exercises.find(e => e.id === activeWorkout[newIndex])?.name || "Unknown Exercise"); }} />}
+          {index < (Workouts[currentWorkout]?.length || 0) - 1 && <MyButton title="--->" onPress={() => { const newIndex = index + 1; setIndex(newIndex); setCurrentExercise(exercises.find(e => e.id === activeWorkout[newIndex])?.name || "Unknown Exercise"); }} />}
+          {index === (Workouts[currentWorkout]?.length || 0) - 1 && <MyButton title="End Workout" onPress={() => { endWorkout(); }} />}
+        </View>
+        <View style={{ height: 10 }} />
+        <View style={styles.Pair}>
+          <MyButton title="Add Set" onPress={() => { setNumSets({ ...numSets, [currentExercise]: (numSets[currentExercise] || 1) + 1 }); }} />
+          <MyButton title="Info" onPress={() => { }} />
+          <MyButton title="Remove Set" onPress={() => { if (numSets[currentExercise] > 1) { setNumSets({ ...numSets, [currentExercise]: numSets[currentExercise] - 1 }); } }} />
+        </View>
       </SlideWindow>
 
     </View>
