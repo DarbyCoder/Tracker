@@ -4,6 +4,7 @@ import MyButton from '@/components/MyButton';
 import SlideWindow from '@/components/SlideWindow';
 import StatsHeader from "@/components/StatsHeader";
 import useTheme from "@/hooks/UseTheme";
+import { usestorehistory } from '@/store/storehistory';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -11,7 +12,6 @@ export default function Index() {
   type Set = Record<string, { reps: number[], weight: number[] }>;
   type Workout = Record<string, number[]>;
   type Dict = Record<string, number>;
-  type Hist = Record<string, { date: string; details: Set }>;
 
   const [benchMax, setBenchMax] = useState('225');
   const [squatMax, setSquatMax] = useState('315');
@@ -30,8 +30,6 @@ export default function Index() {
   const [numSets, setNumSets] = useState<Dict>({});
   const [currentExercise, setCurrentExercise] = useState<string>('');
   const [RepWeights, setRepWeights] = useState<Set>({});
-
-  { "MAKE IT SO WHEN THEY GO BACK AND FORTH, IT SAVES THE SETS THEY INPUTTED SO FAR" }
 
   const exercises = [
     {
@@ -69,13 +67,21 @@ export default function Index() {
   const [Active, setActive] = useState(false);
 
   { "History Variabels" }
-  const [History, setHistory] = useState<Hist[]>([]);
+  const history = usestorehistory((state) => state.history);
+  const addToHistory = usestorehistory((state) => state.addToHistory);
 
+  { "Resets all workout variabels and saves shown sets to history" }
   function endWorkout() {
     setIsCustomWorkoutOpen(false);
     setActive(false);
     const date = new Date();
-    setHistory([...History, { currentWorkout: { date: date.toDateString(), details: RepWeights } }]);
+    {
+      Object.entries(RepWeights).map(([Exercise, details]) => (
+        RepWeights[Exercise].reps = RepWeights[Exercise].reps.slice(0, numSets[Exercise]),
+        RepWeights[Exercise].weight = RepWeights[Exercise].weight.slice(0, numSets[Exercise])
+      ))
+    }
+    addToHistory({ [currentWorkout]: { date: date.toDateString(), details: RepWeights } });
     setRepWeights({});
     setNumSets({});
     setIndex(0);
