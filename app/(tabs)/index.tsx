@@ -1,10 +1,13 @@
+import { exercises } from '@/app/data/exercises';
 import EditableText from '@/components/EditableText';
 import GifVideo from '@/components/GifVideo';
+import { MuscleMap } from '@/components/MuscleMap';
 import MyButton from '@/components/MyButton';
 import SlideWindow from '@/components/SlideWindow';
 import StatsHeader from "@/components/StatsHeader";
 import useTheme from "@/hooks/UseTheme";
 import { usestorehistory } from '@/store/storehistory';
+import { useWorkoutStore } from '@/store/workouts';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -20,9 +23,10 @@ export default function Index() {
   const [temp, setTemp] = useState('');
   const [searchText, setSearchText] = useState('');
   const [index, setIndex] = useState(0);
-  const [WorkoutNames, setWorkoutNames] = useState<string[]>([]);
   const [WorkoutExercises, setWorkoutExercises] = useState<number[]>([]);
-  const [Workouts, setWorkouts] = useState<Workout>({ "Example Workout": [1, 2, 3] });
+  const Workouts = useWorkoutStore((state) => state.workouts);
+  const setWorkouts = useWorkoutStore((state) => state.setWorkouts);
+  const WorkoutNames = Object.keys(Workouts);
   const [currentWorkout, setCurrentWorkout] = useState<string>('Example Workout');
   const [activeWorkout, setActiveWorkout] = useState<number[]>([]);
 
@@ -31,39 +35,13 @@ export default function Index() {
   const [currentExercise, setCurrentExercise] = useState<string>('');
   const [RepWeights, setRepWeights] = useState<Set>({});
 
-  const exercises = [
-    {
-      id: 1,
-      name: "Flat Bench Press",
-      video: require('@/assets/videos/FlatBenchPress.mp4'),
-      muscles: { "chest": 3, "triceps": 2, "shoulders": 1 }
-    },
-    {
-      id: 2,
-      name: "Squat",
-      video: require('@/assets/videos/Squat.mp4'),
-      muscles: { "quads": 3, "glutes": 2, "hamstrings": 1 }
-    },
-    {
-      id: 3,
-      name: "Deadlift",
-      video: require('@/assets/videos/Deadlift.mp4'),
-      muscles: { "hamstrings": 3, "glutes": 2, "lower back": 1 }
-    },
-    {
-      id: 4,
-      name: "Tricep Pushdown",
-      video: require('@/assets/videos/TricepPushdown.mp4'),
-      muscles: { "triceps": 3 }
-    }
-  ];
-
   { "Extra Variabels" }
   const { isLight } = useTheme();
   const [nameWorkout, setNameWorkout] = useState(false);
   const [createWW, setCreateWW] = useState(false);
   const [showExercises, setShowExercises] = useState(false);
   const [isCustomWorkoutOpen, setIsCustomWorkoutOpen] = useState(false);
+  const [muscleMap, setMuscleMap] = useState(false);
   const [Active, setActive] = useState(false);
 
   { "History Variabels" }
@@ -114,7 +92,6 @@ export default function Index() {
         <View style={{ height: 15 }} />
         <MyButton title="Start Creating Your Workout" onPress={() => {
           if (temp !== '' && !WorkoutNames.includes(temp)) {
-            setWorkoutNames([...WorkoutNames, temp]);
             setNameWorkout(false);
             setCreateWW(true);
             setWorkoutExercises([]);
@@ -217,7 +194,7 @@ export default function Index() {
         </ScrollView>
       </SlideWindow>
 
-      {/* Show exercises for custom workout */}
+      {/* Show exercises for workout */}
       <SlideWindow isVisible={isCustomWorkoutOpen && !Active} onClose={() => setIsCustomWorkoutOpen(false)} title={currentWorkout}>
         <View style={styles.Pair}>
           <MyButton title="Start" onPress={() => {
@@ -225,13 +202,14 @@ export default function Index() {
             setActive(true);
             setIndex(0);
             setActiveWorkout(aw);
-            setCurrentExercise(exercises.find(e => e.id === aw[0])?.name || "Unknown Exercise");
+            setCurrentExercise(exercises.find(e => e.id === aw[0])?.name?.trim() || "Unknown Exercise");
           }} />
           <MyButton title="Edit" onPress={() => {
             if (currentWorkout != "Example Workout") { setWorkoutExercises(Workouts[currentWorkout]); setShowExercises(true); setIsCustomWorkoutOpen(false); } else {
               alert("Cannot edit example."); Alert.alert("Cannot edit example.");
             }
           }} />
+          <MyButton title="Muscle Map" onPress={() => { setMuscleMap(true); }} />
         </View>
         <View style={{ height: 10 }} />
         <ScrollView style={{}} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -250,6 +228,18 @@ export default function Index() {
               </View>
             );
           })}
+        </ScrollView>
+      </SlideWindow>
+
+      {/* Muscle Map Slide Window */}
+      <SlideWindow isVisible={muscleMap} onClose={() => setMuscleMap(false)} title="Muscle Map">
+        <View style={{ height: 10 }} />
+        <MyButton title="Close" onPress={() => setMuscleMap(false)} />
+        <View style={{ height: 25 }} />
+        <ScrollView style={{}} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          <MuscleMap
+            exerciseName={currentWorkout.trim()}
+          />
         </ScrollView>
       </SlideWindow>
 
@@ -307,8 +297,8 @@ export default function Index() {
         </ScrollView>
 
         <View style={styles.Pair}>
-          {index > 0 && <MyButton title="<---" onPress={() => { const newIndex = index - 1; setIndex(newIndex); setCurrentExercise(exercises.find(e => e.id === activeWorkout[newIndex])?.name || "Unknown Exercise"); }} />}
-          {index < (Workouts[currentWorkout]?.length || 0) - 1 && <MyButton title="--->" onPress={() => { const newIndex = index + 1; setIndex(newIndex); setCurrentExercise(exercises.find(e => e.id === activeWorkout[newIndex])?.name || "Unknown Exercise"); }} />}
+          {index > 0 && <MyButton title="<---" onPress={() => { const newIndex = index - 1; setIndex(newIndex); setCurrentExercise(exercises.find(e => e.id === activeWorkout[newIndex])?.name?.trim() || "Unknown Exercise"); }} />}
+          {index < (Workouts[currentWorkout]?.length || 0) - 1 && <MyButton title="--->" onPress={() => { const newIndex = index + 1; setIndex(newIndex); setCurrentExercise(exercises.find(e => e.id === activeWorkout[newIndex])?.name?.trim() || "Unknown Exercise"); }} />}
           {index === (Workouts[currentWorkout]?.length || 0) - 1 && <MyButton title="End Workout" onPress={() => { endWorkout(); }} />}
         </View>
         <View style={{ height: 10 }} />

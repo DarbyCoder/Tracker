@@ -27,7 +27,7 @@ const history = () => {
                         <View key={index} style={styles.card}>
                             {/* Header: Date */}
                             <Text style={styles.date}>{workoutData.date}</Text>
-                            <Text style={styles.id}>Workout Name: {workoutId}</Text>
+                            <Text style={styles.id}>{workoutId}</Text>
 
                             {/* Body: Exercises */}
                             {Object.entries(workoutData.details).map(([exerciseName, stats], i) => (
@@ -74,8 +74,8 @@ const getStyles = (isLight: boolean) => StyleSheet.create({
         color: isLight ? '#333' : '#fff' // Dark text vs White text
     },
     id: {
-        fontSize: 10,
-        color: isLight ? '#aaa' : '#666',
+        fontSize: 16,
+        color: isLight ? '#8e8e8e' : '#5d5d5d',
         marginBottom: 10
     },
     exerciseRow: {
